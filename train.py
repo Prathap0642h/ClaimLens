@@ -24,29 +24,31 @@ CATEGORICAL = ["Area", "VehBrand", "VehGas", "Region"]
 def main():
     print("Downloading OpenML freMTPL2freq dataset (data_id=41214)...")
 
-dataset = None
+    dataset = None
 
-for attempt in range(1, 4):
-    try:
-        dataset = fetch_openml(
-            data_id=41214,
-            as_frame=True,
-            parser="auto"
-        )
-        break
-    except Exception as exc:
-        print(f"Download attempt {attempt} failed: {exc}")
-        if attempt == 3:
-            raise RuntimeError(
-                "Could not download the OpenML dataset after 3 attempts."
-            ) from exc
-        time.sleep(15)
+    for attempt in range(1, 4):
+        try:
+            dataset = fetch_openml(
+                data_id=41214,
+                as_frame=True,
+                parser="auto"
+            )
+            break
+        except Exception as exc:
+            print(f"Download attempt {attempt} failed: {exc}")
+            if attempt == 3:
+                raise RuntimeError(
+                    "Could not download the OpenML dataset after 3 attempts."
+                ) from exc
+            time.sleep(15)
 
-df = dataset.frame.copy()
+    df = dataset.frame.copy()
+
     if "ClaimNb" not in df.columns and getattr(dataset, "target", None) is not None:
         df["ClaimNb"] = dataset.target
+
     if "ClaimNb" not in df.columns:
-        raise RuntimeError("OpenML dataset did not contain ClaimNb; check the OpenML dataset version.")
+        raise RuntimeError("OpenML dataset did not contain ClaimNb.")
     df = df.loc[df["Exposure"].notna() & (df["Exposure"] > 0)].copy()
     if len(df) > 30000:
         df = df.sample(n=30000, random_state=42)
