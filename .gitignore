@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+*.db
+instance/
+artifacts/*.joblib
+artifacts/metrics.json
+.pytest_cache/
+.DS_Store

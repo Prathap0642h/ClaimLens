@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: claimlens-flask
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python train.py
+    startCommand: gunicorn wsgi:app --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: claimlens-db
+          property: connectionString
+
+databases:
+  - name: claimlens-db
+    plan: free
+    databaseName: claimlens
+    user: claimlens_user

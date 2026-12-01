@@ -1,0 +1,4 @@
+Exposure,VehPower,VehAge,DrivAge,BonusMalus,Density,Area,VehBrand,VehGas,Region
+1.0,6,5,40,50,1000,D,B2,Regular,R11
+0.75,7,8,32,65,2500,C,B4,Diesel,R21
+0.5,5,12,55,80,750,A,B1,Regular,R31
