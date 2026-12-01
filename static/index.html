@@ -1,27 +1,602 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClaimLens · Full Stack</title><style>
-:root{--bg:#0b1220;--panel:#142238;--line:#2b405c;--txt:#edf4ff;--muted:#91a4bf;--blue:#76baff;--cyan:#54d6d0}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#18345a,transparent 38%),var(--bg);color:var(--txt);font:15px Inter,system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted,.tiny{color:var(--muted)}.tiny{font-size:12px}.brand{font-size:20px;font-weight:850;display:flex;gap:12px;align-items:center}.logo{background:linear-gradient(135deg,#70b7ff,#4dd4ca);color:#071525;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;font-weight:900}.card,.auth-card{background:linear-gradient(145deg,#142238,#101a2a);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px #02081766}.auth{min-height:100vh;display:grid;grid-template-columns:1fr 430px;gap:50px;align-items:center;max-width:1150px;margin:auto;padding:30px}.hero h1{font-size:clamp(38px,5vw,64px);line-height:1.05;letter-spacing:-2px}.gradient{background:linear-gradient(90deg,#77baff,#5ce0d1);color:transparent;background-clip:text}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;color:#b8c7dc}.field input,.field select{background:#0b1626;color:var(--txt);border:1px solid #30445f;border-radius:10px;padding:12px;width:100%}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;background:linear-gradient(110deg,#7bbaff,#5cdbd0);color:#071525}.secondary{background:#20334e;color:#dceaff;border:1px solid #38506d}.danger{background:#4a2633;color:#ffdce1}.full{width:100%;margin-top:8px}.tabs{display:flex;gap:8px;margin:20px 0}.tabs button{flex:1}.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}.side{padding:20px 14px;background:#0b1525;border-right:1px solid #24344b;position:sticky;top:0;height:100vh}.nav{display:grid;gap:5px;margin-top:28px}.nav button{text-align:left;border:1px solid transparent;background:none;color:#a7b8ce;padding:12px;border-radius:10px}.nav button.active,.nav button:hover{background:#182a43;border-color:#2c4565;color:#fff}.main{padding:30px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.eyebrow{color:var(--blue);font-size:11px;letter-spacing:1.5px;font-weight:800}.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}.stat{padding:18px}.value{font-size:28px;font-weight:850;margin:9px 0}.split{grid-template-columns:1.2fr .8fr}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:11px;border-bottom:1px solid #26364c;white-space:nowrap}th{font-size:11px;color:#91a8c6;text-transform:uppercase}.badge{background:#1c3450;color:#a8d1ff;padding:6px 9px;border-radius:8px;font-size:11px}.risk{padding:5px 9px;border-radius:18px;font-size:11px}.Low{background:#123d37;color:#72e4bf}.Moderate{background:#49391e;color:#ffd18b}.High{background:#4b2632;color:#ff9eaa}.notice{padding:13px;border-radius:10px;background:#342b1d;color:#f4d7a7;font-size:12px;line-height:1.6;margin:14px 0}.result{margin-top:18px;padding:20px;border:1px solid #36506d;border-radius:14px;background:#0c1a2c}.ring{font-size:27px;font-weight:850;color:var(--cyan)}.error{color:#ff9eaa}.barrow{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:12px}.barrow span{width:140px}.bar{height:8px;background:#263a53;border-radius:20px;flex:1}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6faeff,#52d5ce);border-radius:20px}.toast{position:fixed;right:20px;bottom:20px;padding:14px;background:#18334e;border:1px solid #45698d;border-radius:12px}.empty{padding:25px;text-align:center;color:var(--muted)}@media(max-width:900px){.auth{grid-template-columns:1fr;padding:18px}.hero{display:none}.auth-card{max-width:480px;width:100%;margin:auto}.app{grid-template-columns:1fr}.side{position:relative;height:auto}.nav{display:flex;overflow:auto;margin-top:12px}.nav button{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}.main{padding:16px}.split{grid-template-columns:1fr}}@media(max-width:560px){.formgrid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.value{font-size:22px}}
-</style></head><body>
-<section id="auth" class="auth"><div class="hero"><div class="brand"><div class="logo">CL</div>ClaimLens</div><div class="eyebrow" style="margin-top:65px">MOTOR INSURANCE · ANALYTICS</div><h1>Understand risk.<br><span class="gradient">See the bigger picture.</span></h1><p class="muted">A multi-user workspace for claim probability estimates, batch CSV analysis, prediction history and administration.</p><div class="card"><b>Random Forest · Trained model</b><p class="tiny">Historical French motor insurance sample · Model inference runs on the Python server.</p></div></div><div class="auth-card"><div class="brand"><div class="logo">CL</div>ClaimLens</div><div id="authArea"></div><p class="tiny">Educational prototype only. Do not use for real underwriting, pricing, eligibility or claim decisions.</p></div></section>
-<div id="app" class="app hidden"><aside class="side"><div class="brand"><div class="logo">CL</div>ClaimLens</div><nav id="nav" class="nav"></nav><p id="who" class="tiny" style="margin-top:25px"></p><button class="btn secondary full" onclick="logout()">Sign out</button></aside><main class="main"><div class="top"><div><div class="eyebrow">INSURANCE ANALYTICS PLATFORM</div><h1 id="title">Dashboard</h1></div><span class="badge" id="role"></span></div><div id="page"></div></main></div><div id="toast" class="toast hidden"></div>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClaimLens · Full Stack</title>
+
+<style>
+:root{--bg:#0b1220;--panel:#142238;--line:#2b405c;--txt:#edf4ff;--muted:#91a4bf;--blue:#76baff;--cyan:#54d6d0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% -10%,#18345a,transparent 38%),var(--bg);color:var(--txt);font:15px Inter,system-ui,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted,.tiny{color:var(--muted)}
+.tiny{font-size:12px}
+.brand{font-size:20px;font-weight:850;display:flex;gap:12px;align-items:center}
+.logo{background:linear-gradient(135deg,#70b7ff,#4dd4ca);color:#071525;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;font-weight:900}
+.card,.auth-card{background:linear-gradient(145deg,#142238,#101a2a);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px #02081766}
+.auth{min-height:100vh;display:grid;grid-template-columns:1fr 430px;gap:50px;align-items:center;max-width:1150px;margin:auto;padding:30px}
+.hero h1{font-size:clamp(38px,5vw,64px);line-height:1.05;letter-spacing:-2px}
+.gradient{background:linear-gradient(90deg,#77baff,#5ce0d1);color:transparent;background-clip:text}
+.field{display:grid;gap:7px;margin:13px 0}
+.field label{font-size:13px;color:#b8c7dc}
+.field input,.field select{background:#0b1626;color:var(--txt);border:1px solid #30445f;border-radius:10px;padding:12px;width:100%}
+
+/* Password show/hide toggle */
+.password-wrap{display:flex;align-items:stretch;gap:8px}
+.password-wrap input{flex:1;min-width:0}
+.password-toggle{background:#20334e;color:#dceaff;border:1px solid #38506d;border-radius:10px;padding:0 15px;font-size:12px;font-weight:750;min-width:64px}
+.password-toggle:hover{background:#294563}
+
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;background:linear-gradient(110deg,#7bbaff,#5cdbd0);color:#071525}
+.secondary{background:#20334e;color:#dceaff;border:1px solid #38506d}
+.danger{background:#4a2633;color:#ffdce1}
+.full{width:100%;margin-top:8px}
+.tabs{display:flex;gap:8px;margin:20px 0}
+.tabs button{flex:1}
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+.side{padding:20px 14px;background:#0b1525;border-right:1px solid #24344b;position:sticky;top:0;height:100vh}
+.nav{display:grid;gap:5px;margin-top:28px}
+.nav button{text-align:left;border:1px solid transparent;background:none;color:#a7b8ce;padding:12px;border-radius:10px}
+.nav button.active,.nav button:hover{background:#182a43;border-color:#2c4565;color:#fff}
+.main{padding:30px;max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.eyebrow{color:var(--blue);font-size:11px;letter-spacing:1.5px;font-weight:800}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}
+.stat{padding:18px}
+.value{font-size:28px;font-weight:850;margin:9px 0}
+.split{grid-template-columns:1.2fr .8fr}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #26364c;white-space:nowrap}
+th{font-size:11px;color:#91a8c6;text-transform:uppercase}
+.badge{background:#1c3450;color:#a8d1ff;padding:6px 9px;border-radius:8px;font-size:11px}
+.risk{padding:5px 9px;border-radius:18px;font-size:11px}
+.Low{background:#123d37;color:#72e4bf}
+.Moderate{background:#49391e;color:#ffd18b}
+.High{background:#4b2632;color:#ff9eaa}
+.notice{padding:13px;border-radius:10px;background:#342b1d;color:#f4d7a7;font-size:12px;line-height:1.6;margin:14px 0}
+.result{margin-top:18px;padding:20px;border:1px solid #36506d;border-radius:14px;background:#0c1a2c}
+.ring{font-size:27px;font-weight:850;color:var(--cyan)}
+.error{color:#ff9eaa}
+.barrow{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:12px}
+.barrow span{width:140px}
+.bar{height:8px;background:#263a53;border-radius:20px;flex:1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6faeff,#52d5ce);border-radius:20px}
+.toast{position:fixed;right:20px;bottom:20px;padding:14px;background:#18334e;border:1px solid #45698d;border-radius:12px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+
+@media(max-width:900px){
+.auth{grid-template-columns:1fr;padding:18px}
+.hero{display:none}
+.auth-card{max-width:480px;width:100%;margin:auto}
+.app{grid-template-columns:1fr}
+.side{position:relative;height:auto}
+.nav{display:flex;overflow:auto;margin-top:12px}
+.nav button{white-space:nowrap}
+.stats{grid-template-columns:1fr 1fr}
+.main{padding:16px}
+.split{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+.formgrid{grid-template-columns:1fr}
+.stats{gap:8px}
+.stat{padding:13px}
+.value{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<section id="auth" class="auth">
+<div class="hero">
+<div class="brand"><div class="logo">CL</div>ClaimLens</div>
+<div class="eyebrow" style="margin-top:65px">MOTOR INSURANCE · ANALYTICS</div>
+<h1>Understand risk.<br><span class="gradient">See the bigger picture.</span></h1>
+<p class="muted">A multi-user workspace for claim probability estimates, batch CSV analysis, prediction history and administration.</p>
+<div class="card">
+<b>Random Forest · Trained model</b>
+<p class="tiny">Historical French motor insurance sample · Model inference runs on the Python server.</p>
+</div>
+</div>
+
+<div class="auth-card">
+<div class="brand"><div class="logo">CL</div>ClaimLens</div>
+<div id="authArea"></div>
+<p class="tiny">Educational prototype only. Do not use for real underwriting, pricing, eligibility or claim decisions.</p>
+</div>
+</section>
+
+<div id="app" class="app hidden">
+<aside class="side">
+<div class="brand"><div class="logo">CL</div>ClaimLens</div>
+<nav id="nav" class="nav"></nav>
+<p id="who" class="tiny" style="margin-top:25px"></p>
+<button class="btn secondary full" onclick="logout()">Sign out</button>
+</aside>
+
+<main class="main">
+<div class="top">
+<div>
+<div class="eyebrow">INSURANCE ANALYTICS PLATFORM</div>
+<h1 id="title">Dashboard</h1>
+</div>
+<span class="badge" id="role"></span>
+</div>
+<div id="page"></div>
+</main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
 <script>
-const $=id=>document.getElementById(id);let me=null,cfg=null,view='Dashboard';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(path,opt={}){let r=await fetch('/api'+path,{credentials:'same-origin',...opt,headers:{...(opt.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(opt.headers||{})}}),d;try{d=await r.json()}catch{d={detail:'Server error'}}if(!r.ok)throw Error(d.detail||'Request failed');return d}function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3000)}function showAuth(mode='login'){$('app').classList.add('hidden');$('auth').classList.remove('hidden');authForm(mode)}
-function authForm(mode){let reg=mode==='register';$('authArea').innerHTML=`<div class="tabs"><button class="btn ${reg?'secondary':''}" onclick="authForm('login')">Sign in</button><button class="btn ${!reg?'secondary':''}" onclick="authForm('register')">Register</button></div><h2>${reg?'Create account':'Welcome back'}</h2><form id="authForm">${reg?'<div class="field"><label>Full name</label><input name="name" required minlength="2"></div>':''}<div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="${reg?10:1}"></div>${reg?'<p class="tiny">10+ characters with uppercase, lowercase and number.</p>':''}<button class="btn full">${reg?'Create account':'Sign in'}</button><p id="authMsg" class="tiny"></p></form>`;$('authForm').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));try{if(reg){await api('/register',{method:'POST',body:JSON.stringify(data)});toast('Account created. Sign in.');authForm('login')}else{me=(await api('/login',{method:'POST',body:JSON.stringify(data)})).user;enter()}}catch(x){$('authMsg').innerHTML='<span class="error">'+esc(x.message)+'</span>'}}}
-async function logout(){try{await api('/logout',{method:'POST'})}catch{}me=null;showAuth('login')}async function enter(){ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=me.name+' · '+me.role;$('role').textContent=me.role.toUpperCase();await go('Dashboard')}
-const navs=['Dashboard','Predictor','Batch analysis','History','Model performance','Administration','Account settings'];async function go(v){view=v;$('title').textContent=v;$('nav').innerHTML=navs.filter(x=>x!=='Administration'||me.role==='admin').map(x=>`<button class="${x===v?'active':''}" onclick="go('${x}')">${x}</button>`).join('');try{$('page').innerHTML=await ({'Dashboard':dashboard,'Predictor':predictor,'Batch analysis':batchPage,'History':historyPage,'Model performance':metricsPage,'Administration':adminPage,'Account settings':settingsPage})[v]();wire()}catch(e){$('page').innerHTML='<div class="card error">'+esc(e.message)+'</div>'}}
-function intro(t,d){return `<div class="eyebrow">CLAIMLENS WORKSPACE</div><h2>${t}</h2><p class="muted">${d}</p>`}function pct(x){return (Number(x)*100).toFixed(2)+'%'}function dt(x){return x?new Date(x).toLocaleString():''}
-function predTable(items,admin=false){if(!items.length)return '<div class="empty">No predictions yet.</div>';return `<div class="tablewrap"><table><thead><tr>${admin?'<th>User</th>':''}<th>Date</th><th>Probability</th><th>Risk band</th><th>Source</th></tr></thead><tbody>${items.map(x=>`<tr>${admin?'<td>'+esc(x.user_name||x.user_email)+'</td>':''}<td>${esc(dt(x.created_at))}</td><td>${pct(x.probability)}</td><td><span class="risk ${esc(x.risk_band)}">${esc(x.risk_band)}</span></td><td>${esc(x.source)}</td></tr>`).join('')}</tbody></table></div>`}
-async function dashboard(){let d=await api('/dashboard'),s=d.stats;return intro('Dashboard','Your saved estimates and recent activity.')+`<div class="grid stats"><div class="card stat"><div class="tiny">Total predictions</div><div class="value">${s.total}</div></div><div class="card stat"><div class="tiny">Average probability</div><div class="value">${pct(s.avg)}</div></div><div class="card stat"><div class="tiny">High illustrative band</div><div class="value">${s.high}</div></div><div class="card stat"><div class="tiny">${me.role==='admin'?'Registered users':'Account status'}</div><div class="value">${me.role==='admin'?s.users:'Active'}</div></div></div><div class="grid split"><div class="card"><h3>Recent predictions</h3>${predTable(d.recent)}</div><div class="card"><h3>Quick actions</h3><button class="btn full" onclick="go('Predictor')">New prediction</button><button class="btn secondary full" onclick="go('Batch analysis')">Batch CSV</button><div class="notice">${esc(cfg.disclaimer)}</div></div></div>`}
-function field(n){let l=cfg.labels[n]||n;if(cfg.numeric[n]){let [min,max,integer]=cfg.numeric[n],v={Exposure:1,VehPower:6,VehAge:5,DrivAge:40,BonusMalus:50,Density:1000}[n];return `<div class="field"><label>${esc(l)}</label><input name="${n}" type="number" min="${min}" max="${max}" step="${integer?1:n==='Exposure'?.01:'any'}" value="${v}" required></div>`}let def={Area:'D',VehBrand:'B2',VehGas:'Regular',Region:'R11'}[n];return `<div class="field"><label>${esc(l)}</label><select name="${n}">${cfg.categorical[n].map(v=>`<option ${v===def?'selected':''}>${esc(v)}</option>`).join('')}</select></div>`}
-async function predictor(){return intro('Insurance claim predictor','Complete the driver and vehicle profile to estimate probability.')+`<div class="card"><form id="predictForm"><div class="formgrid">${cfg.features.map(field).join('')}</div><button class="btn">Predict claim probability</button></form><div id="result"></div></div>`}
-async function batchPage(){return intro('Batch analysis','Upload a UTF-8 CSV. Maximum 10,000 rows and 5 MB.')+`<div class="card"><form id="batchForm"><div class="field"><label>CSV file</label><input type="file" name="file" accept=".csv" required></div><button class="btn">Run batch prediction</button></form><p class="tiny">Required columns: ${cfg.features.join(', ')}</p><button class="btn secondary" onclick="template()">Download CSV template</button><div id="batchOut"></div></div>`}
-async function historyPage(){let d=await api('/history');return intro('Prediction history','Your saved manual and batch predictions.')+`<div class="card"><button class="btn secondary" onclick="location.href='/api/export/history'">Export CSV</button>${predTable(d.items)}</div>`}
-async function metricsPage(){let m=await api('/metrics'),models=Object.entries(m.models);return intro('Model performance','Held-out test metrics from your trained model.')+`<div class="grid stats"><div class="card stat"><div class="tiny">Selected model</div><div class="value" style="font-size:20px">${esc(m.selected_model)}</div></div><div class="card stat"><div class="tiny">Threshold</div><div class="value">${pct(m.threshold)}</div></div><div class="card stat"><div class="tiny">Test claim rate</div><div class="value">${pct(m.test_claim_rate)}</div></div><div class="card stat"><div class="tiny">Majority baseline</div><div class="value">${pct(m.majority_baseline_accuracy)}</div></div></div><div class="grid split">${models.map(([name,o])=>`<div class="card"><h3>${esc(name)}</h3>${Object.entries(o.test||{}).filter(([k,v])=>typeof v==='number').map(([k,v])=>`<div class="barrow"><span>${esc(k.replaceAll('_',' '))}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div>${v.toFixed(3)}</div>`).join('')}</div>`).join('')}</div><div class="notice">Historical French insurance dataset. These results do not establish suitability for real-world insurance decisions.</div>`}
-async function adminPage(){let [u,p,a]=await Promise.all([api('/admin/users'),api('/admin/predictions'),api('/admin/audit')]);return intro('Admin panel','Manage accounts, review prediction activity and audit events.')+`<div class="grid stats"><div class="card stat"><div class="tiny">Users</div><div class="value">${u.items.filter(x=>x.role==='user').length}</div></div><div class="card stat"><div class="tiny">Active accounts</div><div class="value">${u.items.filter(x=>x.is_active).length}</div></div><div class="card stat"><div class="tiny">Predictions</div><div class="value">${p.items.length}</div></div><div class="card stat"><div class="tiny">Audit events</div><div class="value">${a.items.length}</div></div></div><div class="card"><h3>User management</h3><div class="tablewrap"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>${u.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.role)}</td><td>${x.is_active?'Active':'Disabled'}</td><td>${x.role==='user'?`<button class="btn ${x.is_active?'danger':'secondary'}" onclick="toggleUser(${x.id},${!x.is_active})">${x.is_active?'Disable':'Reactivate'}</button>`:'—'}</td></tr>`).join('')}</table></div></div><div class="card"><h3>All predictions</h3>${predTable(p.items.slice(0,100),true)}</div><div class="card"><h3>Audit log</h3><div class="tablewrap"><table><tr><th>Date</th><th>User</th><th>Action</th><th>Details</th></tr>${a.items.map(x=>`<tr><td>${esc(dt(x.created_at))}</td><td>${esc(x.name||x.email||'System')}</td><td>${esc(x.action)}</td><td>${esc(x.details)}</td></tr>`).join('')}</table></div></div>`}
-async function settingsPage(){return intro('Account settings','Change your password. You will be signed out afterward.')+`<div class="card" style="max-width:550px"><form id="pwForm"><div class="field"><label>Current password</label><input type="password" name="current_password" required></div><div class="field"><label>New password</label><input type="password" name="new_password" minlength="10" required></div><button class="btn">Update password</button></form></div>`}
-function wire(){if(view==='Predictor')$('predictForm').onsubmit=async e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));for(let n of Object.keys(cfg.numeric))v[n]=Number(v[n]);try{let r=await api('/predict',{method:'POST',body:JSON.stringify({inputs:v})});$('result').innerHTML=`<div class="result"><div class="ring">${pct(r.probability)}</div><h3>Estimated claim probability</h3><span class="risk ${r.risk_band}">${esc(r.risk_band)} illustrative band</span><p class="tiny">Class ${r.prediction_class} · Threshold ${pct(r.threshold)} · Saved record #${r.id}</p></div>`}catch(x){$('result').innerHTML='<p class="error">'+esc(x.message)+'</p>'}};
-if(view==='Batch analysis')$('batchForm').onsubmit=async e=>{e.preventDefault();try{let r=await api('/batch',{method:'POST',body:new FormData(e.target)});window.batchRows=r.rows;$('batchOut').innerHTML=`<div class="result"><b>${r.saved} / ${r.total} records saved</b></div><div class="tablewrap"><table><tr><th>Row</th><th>Probability</th><th>Band</th><th>Validation</th></tr>${r.rows.map(x=>`<tr><td>${x.row}</td><td>${x.probability==null?'—':pct(x.probability)}</td><td>${esc(x.risk_band||'—')}</td><td>${esc(x.validation_error||'Valid')}</td></tr>`).join('')}</table></div><button class="btn secondary" onclick="exportBatch()">Export results CSV</button>`}catch(x){$('batchOut').innerHTML='<p class="error">'+esc(x.message)+'</p>'}};
-if(view==='Account settings')$('pwForm').onsubmit=async e=>{e.preventDefault();try{await api('/change-password',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});toast('Password changed. Sign in again.');logout()}catch(x){toast(x.message)}}}
-async function toggleUser(id,active){try{await api('/admin/users/'+id,{method:'PATCH',body:JSON.stringify({active})});toast('User updated');go('Administration')}catch(x){toast(x.message)}}function template(){download('claimlens_template.csv',cfg.features.join(',')+'\n1,6,5,40,50,1000,D,B2,Regular,R11')}function exportBatch(){let h=['row','probability','prediction_class','risk_band','validation_error'],r=window.batchRows||[];download('claimlens_batch_results.csv',[h.join(','),...r.map(x=>h.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n'))}function download(n,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u)}
-async function init(){try{cfg=await api('/config');try{me=(await api('/me')).user;await enter()}catch{showAuth('login')}}catch(e){showAuth('login');$('authArea').innerHTML='<p class="error">Cannot connect to backend. Start the server and refresh this page.</p>'}}init();
-</script></body></html>
+const $=id=>document.getElementById(id);
+let me=null,cfg=null,view='Dashboard';
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path,opt={}){
+let r=await fetch('/api'+path,{
+credentials:'same-origin',
+...opt,
+headers:{
+...(opt.body instanceof FormData?{}:{'Content-Type':'application/json'}),
+...(opt.headers||{})
+}
+}),d;
+
+try{d=await r.json()}catch{d={detail:'Server error'}}
+if(!r.ok)throw Error(d.detail||'Request failed');
+return d;
+}
+
+function toast(s){
+$('toast').textContent=s;
+$('toast').classList.remove('hidden');
+setTimeout(()=>$('toast').classList.add('hidden'),3000);
+}
+
+function showAuth(mode='login'){
+$('app').classList.add('hidden');
+$('auth').classList.remove('hidden');
+authForm(mode);
+}
+
+/* Show / Hide password function */
+function togglePassword(inputId,button){
+const input=$(inputId);
+const reveal=input.type==='password';
+
+input.type=reveal?'text':'password';
+button.textContent=reveal?'Hide':'Show';
+button.setAttribute('aria-label',reveal?'Hide password':'Show password');
+button.setAttribute('aria-pressed',String(reveal));
+}
+
+/* Login and registration forms */
+function authForm(mode){
+let reg=mode==='register';
+
+$('authArea').innerHTML=`
+<div class="tabs">
+<button class="btn ${reg?'secondary':''}" onclick="authForm('login')">Sign in</button>
+<button class="btn ${!reg?'secondary':''}" onclick="authForm('register')">Register</button>
+</div>
+
+<h2>${reg?'Create account':'Welcome back'}</h2>
+
+<form id="authForm">
+${reg?'<div class="field"><label>Full name</label><input name="name" required minlength="2"></div>':''}
+
+<div class="field">
+<label>Email</label>
+<input name="email" type="email" required>
+</div>
+
+<div class="field">
+<label>Password</label>
+<div class="password-wrap">
+<input
+id="authPassword"
+name="password"
+type="password"
+required
+minlength="${reg?10:1}"
+autocomplete="${reg?'new-password':'current-password'}"
+>
+<button
+class="password-toggle"
+type="button"
+onclick="togglePassword('authPassword',this)"
+aria-label="Show password"
+aria-pressed="false"
+>Show</button>
+</div>
+</div>
+
+${reg?'<p class="tiny">10+ characters with uppercase, lowercase and number.</p>':''}
+
+<button class="btn full">${reg?'Create account':'Sign in'}</button>
+<p id="authMsg" class="tiny"></p>
+</form>
+`;
+
+$('authForm').onsubmit=async e=>{
+e.preventDefault();
+let data=Object.fromEntries(new FormData(e.target));
+
+try{
+if(reg){
+await api('/register',{method:'POST',body:JSON.stringify(data)});
+toast('Account created. Sign in.');
+authForm('login');
+}else{
+me=(await api('/login',{method:'POST',body:JSON.stringify(data)})).user;
+enter();
+}
+}catch(x){
+$('authMsg').innerHTML='<span class="error">'+esc(x.message)+'</span>';
+}
+};
+}
+
+async function logout(){
+try{await api('/logout',{method:'POST'})}catch{}
+me=null;
+showAuth('login');
+}
+
+async function enter(){
+$('auth').classList.add('hidden');
+$('app').classList.remove('hidden');
+$('who').textContent=me.name+' · '+me.role;
+$('role').textContent=me.role.toUpperCase();
+await go('Dashboard');
+}
+
+const navs=['Dashboard','Predictor','Batch analysis','History','Model performance','Administration','Account settings'];
+
+async function go(v){
+view=v;
+$('title').textContent=v;
+
+$('nav').innerHTML=navs
+.filter(x=>x!=='Administration'||me.role==='admin')
+.map(x=>`<button class="${x===v?'active':''}" onclick="go('${x}')">${x}</button>`)
+.join('');
+
+try{
+$('page').innerHTML=await ({
+'Dashboard':dashboard,
+'Predictor':predictor,
+'Batch analysis':batchPage,
+'History':historyPage,
+'Model performance':metricsPage,
+'Administration':adminPage,
+'Account settings':settingsPage
+})[v]();
+wire();
+}catch(e){
+$('page').innerHTML='<div class="card error">'+esc(e.message)+'</div>';
+}
+}
+
+function intro(t,d){
+return `<div class="eyebrow">CLAIMLENS WORKSPACE</div><h2>${t}</h2><p class="muted">${d}</p>`;
+}
+
+function pct(x){return (Number(x)*100).toFixed(2)+'%'}
+function dt(x){return x?new Date(x).toLocaleString():''}
+
+function predTable(items,admin=false){
+if(!items.length)return '<div class="empty">No predictions yet.</div>';
+
+return `<div class="tablewrap">
+<table>
+<thead><tr>
+${admin?'<th>User</th>':''}
+<th>Date</th><th>Probability</th><th>Risk band</th><th>Source</th>
+</tr></thead>
+<tbody>
+${items.map(x=>`<tr>
+${admin?'<td>'+esc(x.user_name||x.user_email)+'</td>':''}
+<td>${esc(dt(x.created_at))}</td>
+<td>${pct(x.probability)}</td>
+<td><span class="risk ${esc(x.risk_band)}">${esc(x.risk_band)}</span></td>
+<td>${esc(x.source)}</td>
+</tr>`).join('')}
+</tbody>
+</table>
+</div>`;
+}
+
+async function dashboard(){
+let d=await api('/dashboard'),s=d.stats;
+
+return intro('Dashboard','Your saved estimates and recent activity.')
++`<div class="grid stats">
+<div class="card stat"><div class="tiny">Total predictions</div><div class="value">${s.total}</div></div>
+<div class="card stat"><div class="tiny">Average probability</div><div class="value">${pct(s.avg)}</div></div>
+<div class="card stat"><div class="tiny">High illustrative band</div><div class="value">${s.high}</div></div>
+<div class="card stat"><div class="tiny">${me.role==='admin'?'Registered users':'Account status'}</div><div class="value">${me.role==='admin'?s.users:'Active'}</div></div>
+</div>
+<div class="grid split">
+<div class="card"><h3>Recent predictions</h3>${predTable(d.recent)}</div>
+<div class="card">
+<h3>Quick actions</h3>
+<button class="btn full" onclick="go('Predictor')">New prediction</button>
+<button class="btn secondary full" onclick="go('Batch analysis')">Batch CSV</button>
+<div class="notice">${esc(cfg.disclaimer)}</div>
+</div>
+</div>`;
+}
+
+function field(n){
+let l=cfg.labels[n]||n;
+
+if(cfg.numeric[n]){
+let [min,max,integer]=cfg.numeric[n],
+v={Exposure:1,VehPower:6,VehAge:5,DrivAge:40,BonusMalus:50,Density:1000}[n];
+
+return `<div class="field">
+<label>${esc(l)}</label>
+<input name="${n}" type="number" min="${min}" max="${max}" step="${integer?1:n==='Exposure'?.01:'any'}" value="${v}" required>
+</div>`;
+}
+
+let def={Area:'D',VehBrand:'B2',VehGas:'Regular',Region:'R11'}[n];
+
+return `<div class="field">
+<label>${esc(l)}</label>
+<select name="${n}">
+${cfg.categorical[n].map(v=>`<option ${v===def?'selected':''}>${esc(v)}</option>`).join('')}
+</select>
+</div>`;
+}
+
+async function predictor(){
+return intro('Insurance claim predictor','Complete the driver and vehicle profile to estimate probability.')
++`<div class="card">
+<form id="predictForm">
+<div class="formgrid">${cfg.features.map(field).join('')}</div>
+<button class="btn">Predict claim probability</button>
+</form>
+<div id="result"></div>
+</div>`;
+}
+
+async function batchPage(){
+return intro('Batch analysis','Upload a UTF-8 CSV. Maximum 10,000 rows and 5 MB.')
++`<div class="card">
+<form id="batchForm">
+<div class="field">
+<label>CSV file</label>
+<input type="file" name="file" accept=".csv" required>
+</div>
+<button class="btn">Run batch prediction</button>
+</form>
+<p class="tiny">Required columns: ${cfg.features.join(', ')}</p>
+<button class="btn secondary" onclick="template()">Download CSV template</button>
+<div id="batchOut"></div>
+</div>`;
+}
+
+async function historyPage(){
+let d=await api('/history');
+return intro('Prediction history','Your saved manual and batch predictions.')
++`<div class="card">
+<button class="btn secondary" onclick="location.href='/api/export/history'">Export CSV</button>
+${predTable(d.items)}
+</div>`;
+}
+
+async function metricsPage(){
+let m=await api('/metrics'),models=Object.entries(m.models);
+
+return intro('Model performance','Held-out test metrics from your trained model.')
++`<div class="grid stats">
+<div class="card stat"><div class="tiny">Selected model</div><div class="value" style="font-size:20px">${esc(m.selected_model)}</div></div>
+<div class="card stat"><div class="tiny">Threshold</div><div class="value">${pct(m.threshold)}</div></div>
+<div class="card stat"><div class="tiny">Test claim rate</div><div class="value">${pct(m.test_claim_rate)}</div></div>
+<div class="card stat"><div class="tiny">Majority baseline</div><div class="value">${pct(m.majority_baseline_accuracy)}</div></div>
+</div>
+<div class="grid split">
+${models.map(([name,o])=>`<div class="card">
+<h3>${esc(name)}</h3>
+${Object.entries(o.test||{}).filter(([k,v])=>typeof v==='number').map(([k,v])=>`
+<div class="barrow">
+<span>${esc(k.replaceAll('_',' '))}</span>
+<div class="bar"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div>
+${v.toFixed(3)}
+</div>`).join('')}
+</div>`).join('')}
+</div>
+<div class="notice">Historical French insurance dataset. These results do not establish suitability for real-world insurance decisions.</div>`;
+}
+
+async function adminPage(){
+let [u,p,a]=await Promise.all([
+api('/admin/users'),
+api('/admin/predictions'),
+api('/admin/audit')
+]);
+
+return intro('Admin panel','Manage accounts, review prediction activity and audit events.')
++`<div class="grid stats">
+<div class="card stat"><div class="tiny">Users</div><div class="value">${u.items.filter(x=>x.role==='user').length}</div></div>
+<div class="card stat"><div class="tiny">Active accounts</div><div class="value">${u.items.filter(x=>x.is_active).length}</div></div>
+<div class="card stat"><div class="tiny">Predictions</div><div class="value">${p.items.length}</div></div>
+<div class="card stat"><div class="tiny">Audit events</div><div class="value">${a.items.length}</div></div>
+</div>
+<div class="card">
+<h3>User management</h3>
+<div class="tablewrap">
+<table>
+<tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+${u.items.map(x=>`<tr>
+<td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.role)}</td>
+<td>${x.is_active?'Active':'Disabled'}</td>
+<td>${x.role==='user'?`<button class="btn ${x.is_active?'danger':'secondary'}" onclick="toggleUser(${x.id},${!x.is_active})">${x.is_active?'Disable':'Reactivate'}</button>`:'—'}</td>
+</tr>`).join('')}
+</table>
+</div>
+</div>
+<div class="card"><h3>All predictions</h3>${predTable(p.items.slice(0,100),true)}</div>
+<div class="card">
+<h3>Audit log</h3>
+<div class="tablewrap">
+<table>
+<tr><th>Date</th><th>User</th><th>Action</th><th>Details</th></tr>
+${a.items.map(x=>`<tr>
+<td>${esc(dt(x.created_at))}</td><td>${esc(x.name||x.email||'System')}</td>
+<td>${esc(x.action)}</td><td>${esc(x.details)}</td>
+</tr>`).join('')}
+</table>
+</div>
+</div>`;
+}
+
+async function settingsPage(){
+return intro('Account settings','Change your password. You will be signed out afterward.')
++`<div class="card" style="max-width:550px">
+<form id="pwForm">
+<div class="field">
+<label>Current password</label>
+<input type="password" name="current_password" required>
+</div>
+<div class="field">
+<label>New password</label>
+<input type="password" name="new_password" minlength="10" required>
+</div>
+<button class="btn">Update password</button>
+</form>
+</div>`;
+}
+
+function wire(){
+if(view==='Predictor'){
+$('predictForm').onsubmit=async e=>{
+e.preventDefault();
+let v=Object.fromEntries(new FormData(e.target));
+for(let n of Object.keys(cfg.numeric))v[n]=Number(v[n]);
+
+try{
+let r=await api('/predict',{method:'POST',body:JSON.stringify({inputs:v})});
+$('result').innerHTML=`<div class="result">
+<div class="ring">${pct(r.probability)}</div>
+<h3>Estimated claim probability</h3>
+<span class="risk ${r.risk_band}">${esc(r.risk_band)} illustrative band</span>
+<p class="tiny">Class ${r.prediction_class} · Threshold ${pct(r.threshold)} · Saved record #${r.id}</p>
+</div>`;
+}catch(x){
+$('result').innerHTML='<p class="error">'+esc(x.message)+'</p>';
+}
+};
+}
+
+if(view==='Batch analysis'){
+$('batchForm').onsubmit=async e=>{
+e.preventDefault();
+
+try{
+let r=await api('/batch',{method:'POST',body:new FormData(e.target)});
+window.batchRows=r.rows;
+
+$('batchOut').innerHTML=`<div class="result"><b>${r.saved} / ${r.total} records saved</b></div>
+<div class="tablewrap">
+<table>
+<tr><th>Row</th><th>Probability</th><th>Band</th><th>Validation</th></tr>
+${r.rows.map(x=>`<tr>
+<td>${x.row}</td>
+<td>${x.probability==null?'—':pct(x.probability)}</td>
+<td>${esc(x.risk_band||'—')}</td>
+<td>${esc(x.validation_error||'Valid')}</td>
+</tr>`).join('')}
+</table>
+</div>
+<button class="btn secondary" onclick="exportBatch()">Export results CSV</button>`;
+}catch(x){
+$('batchOut').innerHTML='<p class="error">'+esc(x.message)+'</p>';
+}
+};
+}
+
+if(view==='Account settings'){
+$('pwForm').onsubmit=async e=>{
+e.preventDefault();
+
+try{
+await api('/change-password',{
+method:'POST',
+body:JSON.stringify(Object.fromEntries(new FormData(e.target)))
+});
+toast('Password changed. Sign in again.');
+logout();
+}catch(x){
+toast(x.message);
+}
+};
+}
+}
+
+async function toggleUser(id,active){
+try{
+await api('/admin/users/'+id,{method:'PATCH',body:JSON.stringify({active})});
+toast('User updated');
+go('Administration');
+}catch(x){
+toast(x.message);
+}
+}
+
+function template(){
+download('claimlens_template.csv',cfg.features.join(',')+'\n1,6,5,40,50,1000,D,B2,Regular,R11');
+}
+
+function exportBatch(){
+let h=['row','probability','prediction_class','risk_band','validation_error'],
+r=window.batchRows||[];
+
+download('claimlens_batch_results.csv',[
+h.join(','),
+...r.map(x=>h.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))
+].join('\n'));
+}
+
+function download(n,t){
+let a=document.createElement('a'),
+u=URL.createObjectURL(new Blob([t],{type:'text/csv'}));
+
+a.href=u;
+a.download=n;
+a.click();
+URL.revokeObjectURL(u);
+}
+
+async function init(){
+try{
+cfg=await api('/config');
+
+try{
+me=(await api('/me')).user;
+await enter();
+}catch{
+showAuth('login');
+}
+
+}catch(e){
+showAuth('login');
+$('authArea').innerHTML='<p class="error">Cannot connect to backend. Start the server and refresh this page.</p>';
+}
+}
+
+init();
+</script>
+</body>
+</html>
