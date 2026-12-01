@@ -1,6 +1,7 @@
 """Train a reproducible Random Forest pipeline from OpenML freMTPL2freq (data id 41214)."""
 from pathlib import Path
 import json
+import time
 import warnings
 import joblib
 import pandas as pd
@@ -22,8 +23,26 @@ CATEGORICAL = ["Area", "VehBrand", "VehGas", "Region"]
 
 def main():
     print("Downloading OpenML freMTPL2freq dataset (data_id=41214)...")
-    dataset = fetch_openml(data_id=41214, as_frame=True, parser="auto")
-    df = dataset.frame.copy()
+
+dataset = None
+
+for attempt in range(1, 4):
+    try:
+        dataset = fetch_openml(
+            data_id=41214,
+            as_frame=True,
+            parser="auto"
+        )
+        break
+    except Exception as exc:
+        print(f"Download attempt {attempt} failed: {exc}")
+        if attempt == 3:
+            raise RuntimeError(
+                "Could not download the OpenML dataset after 3 attempts."
+            ) from exc
+        time.sleep(15)
+
+df = dataset.frame.copy()
     if "ClaimNb" not in df.columns and getattr(dataset, "target", None) is not None:
         df["ClaimNb"] = dataset.target
     if "ClaimNb" not in df.columns:
