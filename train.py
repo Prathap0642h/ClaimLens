@@ -1,7 +1,6 @@
 """Train a reproducible Random Forest pipeline from OpenML freMTPL2freq (data id 41214)."""
 from pathlib import Path
 import json
-import time
 import warnings
 import joblib
 import pandas as pd
@@ -12,7 +11,6 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, average_precision_score
-from sklearn.datasets import fetch_openml
 from insurance.schema import FEATURES
 
 ROOT = Path(__file__).resolve().parent
@@ -21,31 +19,13 @@ ART.mkdir(exist_ok=True)
 NUMERIC = ["Exposure", "VehPower", "VehAge", "DrivAge", "BonusMalus", "Density"]
 CATEGORICAL = ["Area", "VehBrand", "VehGas", "Region"]
 
-def main():
-    print("Downloading OpenML freMTPL2freq dataset (data_id=41214)...")
+print("Downloading freMTPL2freq dataset from Hugging Face...")
 
-    dataset = None
+DATA_URL = "https://huggingface.co/datasets/mabilton/fremtpl2/resolve/main/freMTPL2freq.csv"
 
-    for attempt in range(1, 4):
-        try:
-            dataset = fetch_openml(
-                data_id=41214,
-                as_frame=True,
-                parser="auto"
-            )
-            break
-        except Exception as exc:
-            print(f"Download attempt {attempt} failed: {exc}")
-            if attempt == 3:
-                raise RuntimeError(
-                    "Could not download the OpenML dataset after 3 attempts."
-                ) from exc
-            time.sleep(15)
+df = pd.read_csv(DATA_URL)
 
-    df = dataset.frame.copy()
-
-    if "ClaimNb" not in df.columns and getattr(dataset, "target", None) is not None:
-        df["ClaimNb"] = dataset.target
+print(f"Dataset downloaded successfully: {len(df):,} rows")
 
     if "ClaimNb" not in df.columns:
         raise RuntimeError("OpenML dataset did not contain ClaimNb.")
