@@ -89,6 +89,61 @@ th{font-size:11px;color:#91a8c6;text-transform:uppercase}
 .stat{padding:13px}
 .value{font-size:22px}
 }
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.chart-card {
+    background: #101d30;
+    border: 1px solid #2b405c;
+    border-radius: 16px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.chart-card h3 {
+    margin: 0 0 18px;
+    font-size: 16px;
+}
+
+.chart-container {
+    height: 280px;
+    position: relative;
+}
+
+.batch-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.batch-kpi {
+    padding: 17px;
+    background: #142238;
+    border: 1px solid #2b405c;
+    border-radius: 13px;
+}
+
+.batch-kpi strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 8px;
+    color: #76baff;
+}
+
+@media(max-width:800px) {
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .batch-kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
 </style>
 </head>
 
