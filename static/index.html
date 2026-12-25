@@ -52,8 +52,9 @@ border-radius:10px;padding:12px;width:100%
 border:0;border-radius:10px;padding:12px 16px;font-weight:750;
 background:linear-gradient(110deg,#7bbaff,#5cdbd0);color:#071525
 }
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:8px}
 .secondary{background:#20334e;color:#dceaff;border:1px solid #38506d}
-.danger{background:#4a2633;color:#ffdce1}
+.danger{background:#4a2633;color:#ffdce1;border:1px solid #78384d}
 .full{width:100%;margin-top:8px}
 .tabs{display:flex;gap:8px;margin:20px 0}
 .tabs button{flex:1}
@@ -79,6 +80,7 @@ background:#182a43;border-color:#2c4565;color:#fff
 .value{font-size:28px;font-weight:850;margin:9px 0}
 .split{grid-template-columns:1.2fr .8fr}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.filtergrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px}
 .tablewrap{overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{text-align:left;padding:11px;border-bottom:1px solid #26364c;white-space:nowrap}
@@ -93,11 +95,13 @@ th{font-size:11px;color:#91a8c6;text-transform:uppercase}
 .ring{font-size:27px;font-weight:850;color:var(--cyan)}
 .error{color:#ff9eaa}
 .barrow{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:12px}
-.barrow span{width:140px}
+.barrow span{width:170px}
 .bar{height:8px;background:#263a53;border-radius:20px;flex:1}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#6faeff,#52d5ce);border-radius:20px}
 .toast{position:fixed;right:20px;bottom:20px;padding:14px;background:#18334e;border:1px solid #45698d;border-radius:12px;z-index:99}
 .empty{padding:25px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.btngroup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* Password show/hide */
 .password-wrap{position:relative}
@@ -108,7 +112,7 @@ background:#20334e;color:#b9d8fa;border:1px solid #38506d;
 border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700
 }
 
-/* Batch analysis */
+/* Batch analysis & metrics charts */
 .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
 .chart-card{background:#101d30;border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
 .chart-card h3{margin:0 0 15px;font-size:15px}
@@ -140,7 +144,7 @@ border-radius:14px;padding:20px;margin-bottom:18px
 .nav button{white-space:nowrap}
 .stats{grid-template-columns:1fr 1fr}
 .main{padding:16px}
-.split{grid-template-columns:1fr}
+.split,.filtergrid{grid-template-columns:1fr}
 }
 @media(max-width:560px){
 .formgrid{grid-template-columns:1fr}
@@ -202,6 +206,8 @@ border-radius:14px;padding:20px;margin-bottom:18px
 const $=id=>document.getElementById(id);
 let me=null,cfg=null,view='Dashboard';
 let batchCharts=[];
+let metricsChart=null;
+let historyPageNum=1,historyTotalPages=1;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
 '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -225,7 +231,8 @@ return d;
 function toast(s){
 $('toast').textContent=s;
 $('toast').classList.remove('hidden');
-setTimeout(()=>$('toast').classList.add('hidden'),3000);
+clearTimeout(toast._t);
+toast._t=setTimeout(()=>$('toast').classList.add('hidden'),3000);
 }
 
 /* Password field with show/hide */
@@ -383,24 +390,27 @@ return `<div class="eyebrow">CLAIMLENS WORKSPACE</div><h2>${t}</h2><p class="mut
 function pct(x){return (Number(x)*100).toFixed(2)+'%'}
 function dt(x){return x?new Date(x).toLocaleString():''}
 
-function predTable(items,admin=false){
-if(!items.length)return '<div class="empty">No predictions yet.</div>';
+function predTable(items,admin=false,allowDelete=false){
+if(!items.length)return '<div class="empty">No predictions found.</div>';
 
 return `
 <div class="tablewrap">
 <table>
 <thead><tr>
 ${admin?'<th>User</th>':''}
-<th>Date</th><th>Probability</th><th>Risk band</th><th>Source</th>
+<th>ID</th><th>Date</th><th>Probability</th><th>Risk band</th><th>Source</th>
+${allowDelete?'<th>Action</th>':''}
 </tr></thead>
 <tbody>
 ${items.map(x=>`
 <tr>
 ${admin?'<td>'+esc(x.user_name||x.user_email)+'</td>':''}
+<td>#${esc(x.id)}</td>
 <td>${esc(dt(x.created_at))}</td>
 <td>${pct(x.probability)}</td>
 <td><span class="risk ${esc(x.risk_band)}">${esc(x.risk_band)}</span></td>
 <td>${esc(x.source)}</td>
+${allowDelete?`<td><button class="btn sm danger" onclick="deleteHistoryItem(${Number(x.id)})">Delete</button></td>`:''}
 </tr>`).join('')}
 </tbody>
 </table>
@@ -626,28 +636,213 @@ y:{beginAtZero:true,ticks:{color:'#91a4bf',precision:0},grid:{color:'#263a53'}}
 });
 }
 
-/* History */
+/* History (filtered, sorted, paginated) */
+function historyQueryString(extra={}){
+const p=new URLSearchParams();
+const vals={
+risk_band:$('hRiskBand')?.value??'',
+source:$('hSource')?.value??'',
+min_prob:$('hMinProb')?.value??'',
+max_prob:$('hMaxProb')?.value??'',
+sort_by:$('hSortBy')?.value??'created_at',
+sort_dir:$('hSortDir')?.value??'desc',
+per_page:$('hPerPage')?.value??'25',
+...extra
+};
+for(const[k,v]of Object.entries(vals)){
+if(v!==''&&v!==null&&v!==undefined)p.set(k,v);
+}
+return p.toString();
+}
+
+async function refreshHistoryRows(page=1){
+historyPageNum=page;
+const host=$('historyList');
+if(!host)return;
+
+try{
+const d=await api('/history?'+historyQueryString({page:historyPageNum}));
+historyTotalPages=Math.max(d.pages||1,1);
+historyPageNum=d.page||1;
+
+host.innerHTML=predTable(d.items||[],false,true);
+if($('hPageInfo')){
+$('hPageInfo').textContent=`Page ${historyPageNum} of ${historyTotalPages} · ${d.total??0} total`;
+}
+if($('hPrevBtn'))$('hPrevBtn').disabled=historyPageNum<=1;
+if($('hNextBtn'))$('hNextBtn').disabled=historyPageNum>=historyTotalPages;
+}catch(e){
+host.innerHTML='<div class="error">'+esc(e.message)+'</div>';
+}
+}
+
+async function deleteHistoryItem(id){
+if(!confirm(`Delete prediction #${id}?`))return;
+try{
+await api('/history/'+id,{method:'DELETE'});
+toast(`Deleted prediction #${id}`);
+await refreshHistoryRows(historyPageNum);
+}catch(e){
+toast(e.message);
+}
+}
+
+function exportFilteredHistory(){
+window.location.href='/api/export/history?'+historyQueryString();
+}
+
 async function historyPage(){
-let d=await api('/history');
-return intro('Prediction history','Your saved manual and batch predictions.')+
+let d=await api('/history?page=1&per_page=25');
+historyPageNum=d.page||1;
+historyTotalPages=Math.max(d.pages||1,1);
+
+return intro('Prediction history','Filter, sort, inspect and export your saved manual and batch predictions.')+
 `
 <div class="card">
-<button class="btn secondary" onclick="location.href='/api/export/history'">Export CSV</button>
-${predTable(d.items)}
+<form id="historyFilterForm">
+<div class="filtergrid">
+<div class="field">
+<label>Risk band</label>
+<select id="hRiskBand" name="risk_band">
+<option value="">All</option>
+<option value="Low">Low</option>
+<option value="Moderate">Moderate</option>
+<option value="High">High</option>
+</select>
+</div>
+<div class="field">
+<label>Source</label>
+<select id="hSource" name="source">
+<option value="">All</option>
+<option value="manual">Manual</option>
+<option value="batch">Batch</option>
+</select>
+</div>
+<div class="field">
+<label>Min probability (0–1)</label>
+<input id="hMinProb" name="min_prob" type="number" step="0.01" min="0" max="1" placeholder="e.g. 0.2">
+</div>
+<div class="field">
+<label>Max probability (0–1)</label>
+<input id="hMaxProb" name="max_prob" type="number" step="0.01" min="0" max="1" placeholder="e.g. 0.9">
+</div>
+<div class="field">
+<label>Sort by</label>
+<select id="hSortBy" name="sort_by">
+<option value="created_at">Created date</option>
+<option value="probability">Probability</option>
+<option value="id">Record ID</option>
+</select>
+</div>
+<div class="field">
+<label>Sort direction</label>
+<select id="hSortDir" name="sort_dir">
+<option value="desc">Descending</option>
+<option value="asc">Ascending</option>
+</select>
+</div>
+<div class="field">
+<label>Rows per page</label>
+<select id="hPerPage" name="per_page">
+<option value="10">10</option>
+<option value="25" selected>25</option>
+<option value="50">50</option>
+<option value="100">100</option>
+</select>
+</div>
+<div class="field" style="align-content:end">
+<div class="btngroup">
+<button class="btn" type="submit">Apply</button>
+<button class="btn secondary" type="button" id="hResetBtn">Reset</button>
+</div>
+</div>
+</div>
+</form>
+</div>
+
+<div class="card">
+<div class="toolbar">
+<div class="btngroup">
+<button class="btn secondary" type="button" onclick="exportFilteredHistory()">Export filtered CSV</button>
+</div>
+<div class="btngroup">
+<span id="hPageInfo" class="tiny">Page ${historyPageNum} of ${historyTotalPages} · ${d.total??0} total</span>
+<button class="btn sm secondary" type="button" id="hPrevBtn" ${historyPageNum<=1?'disabled':''}>Prev</button>
+<button class="btn sm secondary" type="button" id="hNextBtn" ${historyPageNum>=historyTotalPages?'disabled':''}>Next</button>
+</div>
+</div>
+<div id="historyList">${predTable(d.items||[],false,true)}</div>
 </div>`;
 }
 
 /* Model performance */
-async function metricsPage(){
-let m=await api('/metrics'),models=Object.entries(m.models);
+function renderMetricsChart(impRows){
+if(metricsChart){
+try{metricsChart.destroy()}catch(e){}
+metricsChart=null;
+}
+const canvas=$('featureImportanceChart');
+if(!canvas||typeof Chart==='undefined'||!Array.isArray(impRows)||!impRows.length)return;
 
-return intro('Model performance','Held-out test metrics from your trained model.')+
+const labels=impRows.map(r=>cfg.labels?.[r.feature]||r.feature);
+const values=impRows.map(r=>Number((Number(r.importance||0)*100).toFixed(2)));
+
+metricsChart=new Chart(canvas,{
+type:'bar',
+data:{
+labels,
+datasets:[{
+label:'Feature importance (%)',
+data:values,
+backgroundColor:'#54d6d0',
+borderRadius:6
+}]
+},
+options:{
+indexAxis:'y',
+responsive:true,
+maintainAspectRatio:false,
+plugins:{legend:{labels:{color:'#dceaff'}}},
+scales:{
+x:{beginAtZero:true,ticks:{color:'#91a4bf',callback:v=>v+'%'},grid:{color:'#263a53'}},
+y:{ticks:{color:'#dceaff'},grid:{display:false}}
+}
+}
+});
+}
+
+async function metricsPage(){
+let m=await api('/metrics'),models=Object.entries(m.models||{});
+const impRows=Array.isArray(m.importance_rows)?m.importance_rows:[];
+window.lastMetricsImp=impRows;
+
+return intro('Model performance','Held-out test metrics and feature importance from your trained model.')+
 `
 <div class="grid stats">
 <div class="card stat"><div class="tiny">Selected model</div><div class="value" style="font-size:20px">${esc(m.selected_model)}</div></div>
 <div class="card stat"><div class="tiny">Threshold</div><div class="value">${pct(m.threshold)}</div></div>
 <div class="card stat"><div class="tiny">Test claim rate</div><div class="value">${pct(m.test_claim_rate)}</div></div>
 <div class="card stat"><div class="tiny">Majority baseline</div><div class="value">${pct(m.majority_baseline_accuracy)}</div></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+<h3>Feature importance</h3>
+<p class="tiny">Relative contribution of input features to model splits.</p>
+${impRows.length?`
+<div class="chart-container" style="height:260px;margin:12px 0">
+<canvas id="featureImportanceChart"></canvas>
+</div>
+${impRows.map(r=>{
+const label=cfg.labels?.[r.feature]||r.feature;
+const valPct=(Number(r.importance||0)*100).toFixed(1);
+return `
+<div class="barrow">
+<span>${esc(label)}</span>
+<div class="bar"><i style="width:${Math.max(0,Math.min(100,Number(r.importance||0)*100))}%"></i></div>
+${valPct}%
+</div>`;
+}).join('')}
+`:'<div class="empty">No feature importance data available in model artifact.</div>'}
 </div>
 
 <div class="grid split">
@@ -795,21 +990,83 @@ Account management does not expose or display user passwords.
 }
 
 /* Account settings */
+function activityTable(items){
+if(!items.length)return '<div class="empty">No recent activity recorded.</div>';
+return `
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>Action</th><th>Details</th><th>Date & Time</th></tr>
+</thead>
+<tbody>
+${items.map(x=>`
+<tr>
+<td><span class="audit-action">${esc(x.action)}</span></td>
+<td>${esc(x.details||'')}</td>
+<td>${esc(dt(x.created_at))}</td>
+</tr>`).join('')}
+</tbody>
+</table>
+</div>`;
+}
+
 async function settingsPage(){
-return intro('Account settings','Change your password. You will be signed out afterward.')+
+let act=[];
+try{act=(await api('/me/activity')).items||[]}catch{}
+
+return intro('Account settings','Manage your profile, password, saved history and recent account activity.')+
 `
-<div class="card" style="max-width:550px">
+<div class="grid split">
+<div class="card">
+<h3>Profile details</h3>
+<form id="profileForm">
+<div class="field">
+<label>Display name</label>
+<input name="name" value="${esc(me.name)}" required minlength="2" maxlength="100">
+</div>
+<div class="field">
+<label>Email address</label>
+<input value="${esc(me.email)}" disabled>
+</div>
+<button class="btn">Save profile</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Change password</h3>
+<p class="tiny">You will be signed out after updating your password.</p>
 <form id="pwForm">
 ${passwordField('current','Current password',1,'current-password')}
 ${passwordField('new','New password',10,'new-password')}
 <p class="tiny">New password must contain uppercase, lowercase and a number.</p>
 <button class="btn">Update password</button>
 </form>
+</div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+<div class="card">
+<h3>Recent account activity</h3>
+${activityTable(act)}
+</div>
+
+<div class="card">
+<h3>Data & privacy</h3>
+<p class="muted">Download your saved predictions or permanently clear all predictions under your account.</p>
+<div class="batch-actions">
+<button class="btn secondary" type="button" onclick="location.href='/api/export/history'">Export all CSV</button>
+<button class="btn danger" type="button" id="clearHistoryBtn">Clear my history</button>
+</div>
+</div>
 </div>`;
 }
 
 /* Event handlers */
 function wire(){
+
+if(view==='Model performance'){
+renderMetricsChart(window.lastMetricsImp||[]);
+}
 
 if(view==='Predictor'){
 const form=$('predictForm');
@@ -913,8 +1170,61 @@ button.textContent='Run batch prediction';
 });
 }
 
-/* Password change */
+/* History filters & pagination */
+if(view==='History'){
+const fForm=$('historyFilterForm');
+if(fForm)fForm.addEventListener('submit',e=>{
+e.preventDefault();
+refreshHistoryRows(1);
+});
+
+const resetBtn=$('hResetBtn');
+if(resetBtn)resetBtn.addEventListener('click',()=>{
+if(fForm)fForm.reset();
+refreshHistoryRows(1);
+});
+
+const prevBtn=$('hPrevBtn');
+if(prevBtn)prevBtn.addEventListener('click',()=>{
+if(historyPageNum>1)refreshHistoryRows(historyPageNum-1);
+});
+
+const nextBtn=$('hNextBtn');
+if(nextBtn)nextBtn.addEventListener('click',()=>{
+if(historyPageNum<historyTotalPages)refreshHistoryRows(historyPageNum+1);
+});
+}
+
+/* Account settings: profile, password, clear history */
 if(view==='Account settings'){
+const pForm=$('profileForm');
+if(pForm)pForm.addEventListener('submit',async e=>{
+e.preventDefault();
+const name=(pForm.elements.name.value||'').trim();
+try{
+const r=await api('/me',{
+method:'PATCH',
+body:JSON.stringify({name})
+});
+me=r.user;
+$('who').textContent=me.name+' · '+me.role;
+toast('Profile updated.');
+}catch(x){
+toast(x.message);
+}
+});
+
+const clearBtn=$('clearHistoryBtn');
+if(clearBtn)clearBtn.addEventListener('click',async()=>{
+if(!confirm('Permanently delete all of your saved predictions?'))return;
+try{
+const r=await api('/history/clear',{method:'DELETE'});
+toast(`Cleared ${r.deleted??0} prediction(s).`);
+}catch(x){
+toast(x.message);
+}
+});
+
 const form=$('pwForm');
 
 if(form)form.addEventListener('submit',async e=>{
