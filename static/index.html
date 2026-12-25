@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -230,13 +229,13 @@ setTimeout(()=>$('toast').classList.add('hidden'),3000);
 }
 
 /* Password field with show/hide */
-function passwordField(name,label,minlength=1){
+function passwordField(name,label,minlength=1,autocomplete='current-password'){
 return `
 <div class="field">
 <label>${label}</label>
 <div class="password-wrap">
 <input id="pw_${name}" name="${name}" type="password"
-required minlength="${minlength}" autocomplete="current-password">
+required minlength="${minlength}" autocomplete="${autocomplete}">
 <button class="password-toggle" type="button"
 onclick="togglePassword('${name}',this)">Show</button>
 </div>
@@ -249,6 +248,14 @@ if(!input)return;
 const visible=input.type==='password';
 input.type=visible?'text':'password';
 button.textContent=visible?'Hide':'Show';
+}
+
+function strongPasswordError(pw){
+if(pw.length<10)return 'Password must be at least 10 characters.';
+if(!/[A-Z]/.test(pw))return 'Password must include at least one uppercase letter.';
+if(!/[a-z]/.test(pw))return 'Password must include at least one lowercase letter.';
+if(!/[0-9]/.test(pw))return 'Password must include at least one number.';
+return '';
 }
 
 /* Authentication */
@@ -281,8 +288,7 @@ ${reg?`
 <input name="email" type="email" required autocomplete="email">
 </div>
 
-${('auth', 'Password',reg?10:1)}
-passwordField
+${passwordField('password','Password',reg?10:1,reg?'new-password':'current-password')}
 ${reg?'<p class="tiny">10+ characters with uppercase, lowercase and number.</p>':''}
 
 <button class="btn full">${reg?'Create account':'Sign in'}</button>
@@ -292,6 +298,14 @@ ${reg?'<p class="tiny">10+ characters with uppercase, lowercase and number.</p>'
 $('authForm').onsubmit=async e=>{
 e.preventDefault();
 let data=Object.fromEntries(new FormData(e.target));
+
+if(reg){
+const pwErr=strongPasswordError(data.password||'');
+if(pwErr){
+$('authMsg').innerHTML='<span class="error">'+esc(pwErr)+'</span>';
+return;
+}
+}
 
 try{
 if(reg){
@@ -786,8 +800,8 @@ return intro('Account settings','Change your password. You will be signed out af
 `
 <div class="card" style="max-width:550px">
 <form id="pwForm">
-${passwordField('current','Current password')}
-${passwordField('new','New password',10)}
+${passwordField('current','Current password',1,'current-password')}
+${passwordField('new','New password',10,'new-password')}
 <p class="tiny">New password must contain uppercase, lowercase and a number.</p>
 <button class="btn">Update password</button>
 </form>
@@ -906,6 +920,12 @@ const form=$('pwForm');
 if(form)form.addEventListener('submit',async e=>{
 e.preventDefault();
 
+const pwErr=strongPasswordError(form.elements.new.value||'');
+if(pwErr){
+toast(pwErr);
+return;
+}
+
 try{
 await api('/change-password',{
 method:'POST',
@@ -926,10 +946,9 @@ toast(x.message);
 }
 
 /* Admin page protection */
-if(view==='Administration'&&me.role!=='admin'){
+if(view==='Administration'&&me?.role!=='admin'){
 $('page').innerHTML='<div class="card error">Administrator access required.</div>';
 }
-
 
 /* User account management */
 async function toggleUser(id,active){
