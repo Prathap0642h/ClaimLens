@@ -35,6 +35,41 @@ def _csv_safe(value):
     return value
 
 
+def extract_feature_importances(model, raw_features):
+    """Return sorted list of {'feature': ..., 'importance': ...} dicts."""
+    estimator = getattr(model, "named_steps", {}).get("model", model)
+    importances = getattr(estimator, "feature_importances_", None)
+    if importances is None:
+        return []
+
+    preprocessor = getattr(model, "named_steps", {}).get("preprocess")
+    totals = {feat: 0.0 for feat in raw_features}
+
+    if preprocessor is not None and hasattr(preprocessor, "get_feature_names_out"):
+        col_names = preprocessor.get_feature_names_out()
+        for col, score in zip(col_names, importances):
+            clean = col.split("__", 1)[-1]
+            matched = next(
+                (f for f in raw_features if clean == f or clean.startswith(f + "_")),
+                None,
+            )
+            if matched:
+                totals[matched] += float(score)
+    elif len(importances) == len(raw_features):
+        for feat, score in zip(raw_features, importances):
+            totals[feat] = float(score)
+    else:
+        return [
+            {"feature": f"f_{idx}", "importance": round(float(score), 4)}
+            for idx, score in enumerate(importances)
+        ]
+
+    return [
+        {"feature": feat, "importance": round(val, 4)}
+        for feat, val in sorted(totals.items(), key=lambda item: item[1], reverse=True)
+    ]
+
+
 def _filtered_history_query(user_id):
     risk_band = (request.args.get("risk_band") or "").strip()
     source = (request.args.get("source") or "").strip()
@@ -627,11 +662,15 @@ def create_app(test_config=None):
     @user_required
     def metrics():
         try:
-            _, m = load_artifacts()
+            model, m = load_artifacts()
         except Exception as exc:
             return jsonify(
                 detail=f"Model metrics unavailable: {exc}"
             ), 503
+
+        imp_rows = m.get("importance_rows")
+        if not imp_rows:
+            imp_rows = extract_feature_importances(model, FEATURES)
 
         return jsonify(
             selected_model=m.get("selected_model"),
@@ -640,7 +679,7 @@ def create_app(test_config=None):
             test_claim_rate=m.get("test_claim_rate"),
             majority_baseline_accuracy=m.get("majority_baseline_accuracy"),
             split=m.get("split"),
-            importance_rows=[],
+            importance_rows=imp_rows,
         )
 
     # ==================================================
