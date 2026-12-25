@@ -281,8 +281,8 @@ ${reg?`
 <input name="email" type="email" required autocomplete="email">
 </div>
 
-${passwordField('auth', 'Password',reg?10:1)}
-
+${('auth', 'Password',reg?10:1)}
+passwordField
 ${reg?'<p class="tiny">10+ characters with uppercase, lowercase and number.</p>':''}
 
 <button class="btn full">${reg?'Create account':'Sign in'}</button>
